@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>勞動法遵整合查詢</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1e293b;--mute:#64748b;--line:#e2e8f0;--blue:#1d4ed8;
+--red:#dc2626;--redbg:#fef2f2;--amber:#b45309;--amberbg:#fffbeb;--green:#047857;--greenbg:#ecfdf5;--gray:#475569;--graybg:#f1f5f9}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--blue);color:#fff;padding:14px 20px}header h1{margin:0;font-size:19px}
+header p{margin:4px 0 0;font-size:12px;opacity:.85}
+main{max-width:1400px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+@media(max-width:720px){form{grid-template-columns:1fr 1fr}form .q{grid-column:1/-1}form button{grid-column:1/-1}}
+label{font-size:12px;color:var(--mute);font-weight:600;display:block;margin-bottom:4px}
+input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}button.ghost{background:transparent;color:var(--blue);border:1px solid var(--blue);padding:5px 10px;font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--graybg);color:var(--gray)}
+.chip.ok{background:var(--greenbg);color:var(--green)}.chip.error{background:var(--redbg);color:var(--red)}.chip.loading{background:var(--amberbg);color:var(--amber)}
+.verdict{display:flex;gap:14px;align-items:center}.dot{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:22px;font-weight:900}
+.verdict h2{margin:0;font-size:20px}.verdict p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.sec h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between}
+.list{max-height:520px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;line-height:1.55}
+.item.v{background:var(--amberbg);border-color:#fde68a}.item.d{background:var(--redbg);border-color:#fecaca}
+.item .t{font-weight:700;display:flex;justify-content:space-between;gap:8px}.item .t span:last-child{font-weight:400;color:var(--mute);white-space:nowrap}
+.item .m{color:var(--mute);font-size:12px}details{font-size:12px;margin-top:4px}details pre{white-space:pre-wrap;background:#fff;padding:6px;border-radius:6px;margin:4px 0 0}
+.empty{text-align:center;color:var(--mute);padding:30px 0;font-size:13px}
+.links a{display:inline-block;margin:4px 8px 0 0;font-size:13px;color:var(--blue)}
+.note{font-size:12px;color:var(--mute);line-height:1.6}
+mark{background:#fde047;padding:0 1px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start;margin-bottom:16px}
+@media(max-width:1100px){.grid3{grid-template-columns:1fr 1fr}}@media(max-width:720px){.grid3{grid-template-columns:1fr}}
+.grid3 .card{margin-bottom:0}.grid3 h3{gap:8px;align-items:flex-start}
+.sec .n{flex:none;padding:1px 8px;border-radius:99px;background:var(--graybg);color:var(--gray);font-size:12px;font-weight:600}
+.sec .n.hit{background:var(--red);color:#fff}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:12px}
+.tab{background:transparent;color:var(--mute);border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 12px;font-size:14px;margin-bottom:-2px}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue)}
+.tab .n{display:inline-block;min-width:20px;margin-left:4px;padding:0 6px;border-radius:99px;background:var(--graybg);font-size:12px}
+.tab .n.hit{background:var(--red);color:#fff}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;color:var(--mute)}
+.go{background:transparent;color:var(--blue);border:1px solid var(--blue);border-radius:6px;padding:3px 9px;font-size:12px;font-weight:600;margin-top:6px}
+.sv{border-width:2px}.sv.hit{border-color:#fca5a5;background:#fff7f7}.sv.unsure{border-color:#fcd34d;background:#fffdf5}.sv.ok{border-color:#a7f3d0}
+.sv-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}.sv-head h2{margin:0;font-size:18px}.sv-head p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+.sv-dot{width:40px;height:40px;font-size:20px}.sv.hit .sv-dot{background:#7f1d1d}.sv.unsure .sv-dot{background:#d97706}.sv.ok .sv-dot{background:var(--green)}
+.sv.hit h2{color:#7f1d1d}.sv.unsure h2{color:#b45309}.sv.ok h2{color:var(--green)}
+.sv-table{width:100%;border-collapse:collapse;font-size:13px}.sv-table th,.sv-table td{border-top:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.sv-table th{color:var(--mute);font-weight:600;background:#f8fafc}.sv-table td:first-child{white-space:nowrap;font-weight:700}.sv-table td:nth-child(3){white-space:nowrap}
+.sv-table ul{margin:0;padding-left:16px;color:#334155}.sv-notes{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.7}
+.sv-tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700}.sv-tag.hit{background:#7f1d1d;color:#fff}.sv-tag.unsure{background:#fef3c7;color:#92400e}.sv-tag.ok{background:var(--graybg);color:var(--gray)}
+.item .t .sv-badge,.sv-badge{color:#fff !important;font-weight:700 !important;white-space:nowrap;display:inline-block;margin-left:6px;padding:0 7px;border-radius:99px;background:#7f1d1d;color:#fff;font-size:11px;font-weight:700;vertical-align:middle}
+@media(max-width:720px){.sv-table td:nth-child(2){min-width:120px}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.show{opacity:1}
+ 
+.fresh{font-size:12px;color:var(--mute)}.fresh.old{color:var(--red);font-weight:700}
+.bhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bhead .ghost{margin-left:auto}
+.bgrid{display:grid;grid-template-columns:3fr 2fr;gap:16px;margin-top:12px}@media(max-width:720px){.bgrid{grid-template-columns:1fr}}
+#blist{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;resize:vertical}
+.bfile{display:inline-block;cursor:pointer;font-size:14px;padding:8px 14px;margin-top:0}
+.btable{width:100%;border-collapse:collapse;font-size:13px}.btable th,.btable td{border-top:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.btable th{background:#f8fafc;color:var(--mute);font-weight:600;position:sticky;top:0}.btable td.num,.btable th.num{text-align:right;white-space:nowrap}
+.btable tr.hit td{background:#fff7f7}.btable tr.warn td{background:#fffbeb}.btable tr.sel td{outline:2px solid var(--blue);outline-offset:-2px}
+.bwrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.bsum{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.bsum span{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--graybg)}
+.bsum .r{background:#7f1d1d;color:#fff}.bsum .y{background:#fef3c7;color:#92400e}.bsum .o{background:var(--amberbg);color:var(--amber)}.bsum .g{background:var(--greenbg);color:var(--green)}
+.loadmsg{text-align:center;padding:40px 10px;color:var(--mute);line-height:1.8}
+</style></head><body>
+<header><h1>企業勞動法遵與重大職災整合查詢</h1><p>資料來源：勞動部開放資料、職安署重大職業災害公開網、TOSHMS 職災資料查詢（離線資料檔）</p></header>
+<main>
+<div class="card">
+  <form id="f">
+    <div class="q"><label>公司名稱關鍵字 或 8 碼統一編號</label><input id="q" required placeholder="例如：全家便利商店、統聯、12345678" disabled></div>
+    <div><label>起日（選填）</label><input type="date" id="s"></div>
+    <div><label>迄日（選填）</label><input type="date" id="e"></div>
+    <button id="btn" disabled>查詢</button>
+  </form>
+  <div style="margin-top:12px"><span class="fresh" id="fresh">資料載入中…</span></div>
+  <div class="chips" id="chips"></div>
+</div>
+<div class="card" id="bcard">
+  <div class="bhead"><b>📋 批次查詢多家廠商</b><span class="note">一次最多建議 1,000 家；起訖日期沿用上方設定</span>
+    <button type="button" class="ghost" id="btoggle">展開</button></div>
+  <div id="bpanel" hidden>
+    <div class="bgrid">
+      <div>
+        <label>方式一：貼上廠商清單（每行一家；可直接從 Excel 複製「名稱」「統編」兩欄貼上）</label>
+        <textarea id="blist" rows="7" placeholder="甲營造股份有限公司&#9;12345678&#10;乙工程有限公司&#10;87654321"></textarea>
+      </div>
+      <div>
+        <label>方式二：上傳檔案（.xlsx / .csv）</label>
+        <label class="go bfile">📂 選擇 Excel 或 CSV 檔<input type="file" id="bfile" accept=".xlsx,.csv,.txt" hidden></label>
+        <div class="note" id="bfilemsg" style="margin-top:6px">會自動找標題含「名稱／廠商／公司／事業單位」與「統編／統一編號」的欄位；沒有標題時以第一欄為名稱。</div>
+        <button type="button" class="ghost" id="btpl" style="margin-top:8px">下載範本（CSV）</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">
+      <button type="button" id="bbtn" disabled>批次查詢</button>
+      <button type="button" class="ghost" id="bexp" hidden>匯出結果（Excel 可開啟）</button>
+      <span class="note" id="bmsg"></span>
+    </div>
+  </div>
+</div>
+<div id="bout"></div>
+<div id="out"></div><div id="toast"></div>
+<div class="card"><div class="note">
+  <b>使用須知</b>：比對方式為名稱「包含」關鍵字（已忽略全半形、空白、臺/台、公司後綴）。俗名與登記名稱不同時（如「台積電」）請改用登記名稱或統一編號。
+  勞動部違法名單多數資料集無統一編號欄位，僅能以名稱比對。<b>查無紀錄不代表從未違規</b>，正式判斷請至官方網站複核：
+  <div class="links" id="links"></div></div></div>
+</main>
+<script>
+window.__dataErr = "";
+window.addEventListener("error", e => { if (e.filename && /labor_data/i.test(e.filename)) window.__dataErr = "資料檔內容無法解析：" + e.message; });
+</script>
+<script src="labor_data.txt" charset="utf-8" onerror="window.__dataErr='瀏覽器無法開啟 labor_data.txt（檔案不存在、被鎖住，或被資安軟體阻擋）'"></script>
+<script>
+const SITES = [{"key": "mol", "name": "違反勞動法令事業單位查詢系統", "url": "https://announcement.mol.gov.tw/", "search": null}, {"key": "pacs", "name": "重大職業災害公開網", "url": "https://pacs.osha.gov.tw/2875/", "search": "https://pacs.osha.gov.tw/2875/dangerOcupationRootNew?Page=1&PageSize=10&TabType=tab1&Keyword={q}&County=&Town=&Address=&EventDateStart=&EventDateEnd=&AgencyId=&Sort=eventDate&OrderBy=DESC"}, {"key": "toshms", "name": "職安署職災查詢（TOSHMS）", "url": "https://toshms.osha.gov.tw/Disaster/Content/DisasterList", "search": null}];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("links").innerHTML = SITES.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">↗ ${esc(x.name)}</a>`).join("");
+ 
+// ── 與 Python 版相同的正規化與日期解析 ──
+const normText = s => String(s ?? "").normalize("NFKC").replace(/臺/g,"台").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+function normQuery(q){ const n = normText(q); const t = n.replace(/(股份有限公司|有限公司|股公司|有限合夥|公司)$/,""); return t.length >= 2 ? t : n; }
+function parseDate(s){
+  s = String(s ?? "").normalize("NFKC").trim(); if (!s) return null;
+  let y, m, d, mt = s.match(/^(\d{2,4})\D+(\d{1,2})\D+(\d{1,2})/);
+  if (mt){ [y,m,d] = mt.slice(1).map(Number); }
+  else {
+    const g = s.replace(/\D/g,"");
+    if (g.length===8){ y=+g.slice(0,4); m=+g.slice(4,6); d=+g.slice(6,8); }
+    else if (g.length===7){ y=+g.slice(0,3); m=+g.slice(3,5); d=+g.slice(5,7); }
+    else if (g.length===6){ y=+g.slice(0,2); m=+g.slice(2,4); d=+g.slice(4,6); }
+    else return null;
+  }
+  if (y < 1911) y += 1911;
+  const dt = new Date(y, m-1, d);
+  return (dt.getMonth() === m-1) ? dt : null;
+}
+const toKey = s => { const d = parseDate(s); return d ? d.getTime() : -Infinity; };
+const inRange = (s, a, b) => { if (!a && !b) return true; const d = parseDate(s); if (!d) return true; return (!a || d >= a) && (!b || d <= b); };
+ 
+// ── 載入資料檔 ──
+let D = window.LABOR_DATA;
+let V = [], DS = [];
+function boot(){
+  if (!D){
+    $("fresh").textContent = "";
+    const why = window.__dataErr || "已開啟 labor_data.txt，但裡面沒有查詢資料（檔案可能是空的、不完整，或被資安軟體改動過）";
+    $("out").innerHTML = `<div class="card loadmsg"><b>無法自動讀取資料檔 labor_data.txt</b><br>原因：${esc(why)}<br><br>
+      請按下方按鈕，手動選擇同資料夾中的 <b>labor_data.txt</b>：<br>
+      <label class="go" style="display:inline-block;cursor:pointer;font-size:14px;padding:8px 16px;margin-top:10px">📂 手動選擇資料檔
+        <input type="file" id="pick" accept=".txt,.js" hidden></label>
+      <div id="pickmsg" style="margin-top:10px"></div></div>`;
+    $("pick").onchange = ev => {
+      const file = ev.target.files[0]; if (!file) return;
+      $("pickmsg").textContent = `讀取中…（${(file.size/1048576).toFixed(1)} MB）`;
+      const rd = new FileReader();
+      rd.onload = () => {
+        const t = rd.result, i = t.indexOf("{"), j = t.lastIndexOf("}");
+        try {
+          if (i < 0 || j < i) throw new Error("檔案內沒有資料");
+          D = JSON.parse(t.slice(i, j + 1));
+          if (!D || !D.sources) throw new Error("格式不符");
+          $("out").innerHTML = ""; boot();
+        } catch (e) {
+          $("pickmsg").innerHTML = `<b style="color:var(--red)">這個檔案無法使用：${esc(e.message)}</b>（檔案大小 ${file.size.toLocaleString()} bytes）。請維護人員重新執行更新程式產生新的 labor_data.txt。`;
+        }
+      };
+      rd.onerror = () => { $("pickmsg").textContent = "檔案無法讀取，可能被資安軟體鎖住。"; };
+      rd.readAsText(file, "utf-8");
+    };
+    return;
+  }
+  const toObj = (fields, row) => { const o = {src: row[0]}; fields.forEach((f,i) => o[f] = row[i+1]); return o; };
+  const VD = D.vd || {};
+  V = D.v.map(r => { const o = toObj(D.vf, r);
+    for (const f in VD) if (typeof o[f] === "number") o[f] = VD[f][o[f]];
+    o.dataset = D.sources[o.src].label; o.hay = normText(o.name); return o; });
+  DS = D.d.map(r => { const o = toObj(D.df, r); o.source = D.sources[o.src].key;
+    o.hay = normText([o.name, o.owner, o.tax_id, o.project].join(" ")); return o; });
+  const days = (Date.now() - new Date(D.generated.replace(" ","T")).getTime()) / 86400000;
+  $("fresh").textContent = `資料更新時間：${D.generated}（違法處分 ${V.length.toLocaleString()} 筆、重大職災 ${DS.length.toLocaleString()} 筆）` + (days > 14 ? `　⚠ 資料已超過 ${Math.floor(days)} 天未更新，請通知維護人員` : "");
+  if (days > 14) $("fresh").classList.add("old");
+  $("chips").innerHTML = D.sources.map(s => `<span class="chip ${s.state==="ok" ? (s.stale ? "loading" : "ok") : "error"}" title="${esc(s.message)}">${
+    s.state==="ok" ? (s.stale ? "!" : "✓") : "✕"} ${esc(s.label)}：${esc(s.state==="ok" ? s.count.toLocaleString()+" 筆"+(s.stale?"（沿用舊資料）":"") : "下載失敗")}</span>`).join("");
+  $("q").disabled = false; $("btn").disabled = false; $("bbtn").disabled = false; $("q").focus();
+}
+ 
+// ── 到原網站查看 ──
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),4500); }
+async function copyText(txt){
+  try{ await navigator.clipboard.writeText(txt); return true; }
+  catch(_){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand("copy"); }catch(e){} ta.remove(); return ok; }
+}
+async function openSite(idx, name){
+  const site = SITES[idx];
+  if (site.search){ window.open(site.search.replace("{q}", encodeURIComponent(name)), "_blank", "noopener"); return; }
+  window.open(site.url, "_blank", "noopener");
+  const ok = await copyText(name);
+  toast(ok ? `已複製「${name}」，請在「${site.name}」的查詢欄位按 Ctrl+V 貼上` : `請在「${site.name}」查詢：${name}`);
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-site]"); if (b) openSite(+b.dataset.site, b.dataset.name); });
+const goBtn = (idx, name, label="↗ 到原網站查看") => `<button type="button" class="go" data-site="${idx}" data-name="${esc(name)}">${label}</button>`;
+const kv = (k,v) => v ? `<div class="m">${k}：${esc(v)}</div>` : "";
+ 
+// ── 查詢 ──
+const byDate = (x, y) => toKey(y.date || y.announce) - toKey(x.date || x.announce);
+// 名稱（包含比對）與統編（重大職災資料有統編欄位）任一符合即列出
+function searchOne(q, tax, a, b){
+  const t = (tax || "").replace(/\D/g, "");
+  const okV = x => q.length >= 2 && x.hay.includes(q);
+  const okD = x => (q.length >= 2 && x.hay.includes(q)) || (t.length === 8 && x.tax_id === t);
+  const vio = V.filter(x => okV(x) && inRange(x.date || x.announce, a, b)).sort(byDate);
+  const dis = DS.filter(x => okD(x) && inRange(x.date, a, b)).sort(byDate);
+  return { vio, dis };
+}
+$("f").onsubmit = ev => {
+  ev.preventDefault();
+  const qRaw = $("q").value.trim(), q = normQuery(qRaw);
+  if (q.length < 2){ $("out").innerHTML = `<div class="card empty">請輸入至少 2 個字的公司名稱或 8 碼統一編號</div>`; return; }
+  const a = parseDate($("s").value), b = parseDate($("e").value);
+  const tax = /^\d{8}$/.test(qRaw) ? qRaw : "";
+  const { vio, dis } = searchOne(q, tax, a, b);
+  render(qRaw, q, vio, dis);
+};
+ 
+// ── 情節重大判斷 ──
+// 標準：
+//  1-(1) 違反勞工（動）法令累計被處罰鍰／罰金 100 萬元以上
+//  1-(2) 單次被處 50 萬元以上
+//  2     違反職業安全衛生法或勞動檢查法，受部分或全部停工處分
+//  3-(1) 違反職業安全衛生法，發生死亡災害
+//  3-(2) 發生災害之罹災人數在 3 人以上
+const SERIOUS = { total: 1000000, single: 500000, victims: 3 };
+const snorm = s => String(s ?? "").normalize("NFKC").replace(/臺/g,"台").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+const money = n => n.toLocaleString() + " 元";
+ 
+// 罰鍰金額：支援 20000、20,000元、新臺幣2萬元、12萬5000元、1億元；多個金額相加
+function parseMoney(s){
+  s = String(s ?? "").normalize("NFKC").replace(/[,，\s]/g, "");
+  if (!s || /^[-—無]+$/.test(s)) return null;
+  let sum = 0, hit = false;
+  for (const m of s.matchAll(/(\d+(?:\.\d+)?)(?:(億|萬|仟|千)|(?![\d.年月日條項款次號]))/g)){
+    const n = parseFloat(m[1]) * ({ "億": 1e8, "萬": 1e4, "仟": 1e3, "千": 1e3 }[m[2]] || 1);
+    if (n >= 100 || m[2]) { sum += n; hit = true; }   // 忽略 1、2 這類編號
+  }
+  return hit ? Math.round(sum) : null;
+}
+ 
+// 罹災人數：支援「3」「3人」「死亡1人、受傷2人」
+function parseVictims(s){
+  s = String(s ?? "").normalize("NFKC");
+  const nums = [...s.matchAll(/(\d+)/g)].map(m => +m[1]);
+  return nums.length ? nums.reduce((a, b) => a + b, 0) : null;
+}
+ 
+function assessSerious(vio, dis){
+  const crit = {
+    total:  { no: "1-(1)", label: "累計被處罰鍰／罰金 100 萬元以上", hits: [] },
+    single: { no: "1-(2)", label: "單次被處罰鍰／罰金 50 萬元以上", hits: [] },
+    stop:   { no: "2",     label: "違反職安法或勞檢法，受部分或全部停工處分", hits: [] },
+    death:  { no: "3-(1)", label: "違反職安法，發生死亡災害", hits: [], unknown: [] },
+    many:   { no: "3-(2)", label: "違反職安法，罹災人數 3 人以上", hits: [], unknown: [] },
+  };
+  const flagged = new Set();
+  let noFine = 0;
+  const byCo = new Map();
+ 
+  for (const v of vio){
+    const amt = parseMoney(v.fine);
+    v._amt = amt;
+    if (amt == null) noFine++;
+    const key = snorm(v.name) || "(未具名)";
+    const co = byCo.get(key) || { name: v.name, sum: 0, n: 0 };
+    if (amt) { co.sum += amt; co.n++; }
+    byCo.set(key, co);
+    if (amt != null && amt >= SERIOUS.single){
+      crit.single.hits.push(`${v.name}｜${v.date || v.announce}｜${money(amt)}（${v.law || "違反勞動法令"}）`);
+      flagged.add(v);
+    }
+    const text = [v.law, v.content, v.note].join(" ");
+    if (/停工/.test(text)){
+      crit.stop.hits.push(`${v.name}｜${v.date || v.announce}｜${v.law || ""} ${v.content || ""}`.trim());
+      flagged.add(v);
+    }
+  }
+  for (const co of byCo.values()){
+    if (co.sum >= SERIOUS.total) crit.total.hits.push(`${co.name}｜${co.n} 筆罰鍰合計 ${money(co.sum)}`);
+  }
+ 
+  for (const x of dis){
+    const who = x.name || x.owner || "(未具名)";
+    const text = [x.type, x.victims, x.content, x.law, x.note].join(" ");
+    if (/停工/.test(text)){ crit.stop.hits.push(`${who}｜${x.date}｜${x.law || x.content || "停工處分"}`); flagged.add(x); }
+    const n = parseVictims(x.victims);
+    const dead = /死亡|死者|罹難|身亡/.test(text);
+    const line = `${who}｜${x.date}｜${x.type || x.law || "職業災害"}${x.victims ? "｜罹災 " + x.victims : ""}`;
+    if (dead){ crit.death.hits.push(line); flagged.add(x); }
+    if (n != null && n >= SERIOUS.victims){ crit.many.hits.push(line); flagged.add(x); }
+    // 重大職災公開網收錄死亡、3 人以上或住院案件，資料未標示傷亡別時需人工確認
+    if (!dead && (n == null || n < SERIOUS.victims)) crit.death.unknown.push(line);
+  }
+ 
+  const rows = Object.values(crit);
+  const met = rows.filter(c => c.hits.length);
+  const unsure = rows.filter(c => !c.hits.length && c.unknown && c.unknown.length);
+  return { rows, met, unsure, flagged, noFine, vioCount: vio.length,
+           companies: [...byCo.values()].filter(c => c.sum).sort((a, b) => b.sum - a.sum) };
+}
+ 
+function seriousHtml(S){
+  let cls, icon, head, desc;
+  if (S.met.length){ cls = "hit"; icon = "!"; head = "符合「情節重大」";
+    desc = `符合 ${S.met.map(c => c.no).join("、")} 共 ${S.met.length} 款`; }
+  else if (S.unsure.length){ cls = "unsure"; icon = "?"; head = "需人工確認是否情節重大";
+    desc = "有重大職災紀錄，但公開資料未標示是否死亡，請至官網或洽檢查機構確認"; }
+  else { cls = "ok"; icon = "✓"; head = "未發現情節重大情形"; desc = "依已載入資料，未符合下列任一款"; }
+ 
+  const cell = c => c.hits.length
+    ? `<span class="sv-tag hit">符合</span>`
+    : (c.unknown && c.unknown.length ? `<span class="sv-tag unsure">待確認</span>` : `<span class="sv-tag ok">未發現</span>`);
+  const ev = c => {
+    const list = c.hits.length ? c.hits : (c.unknown || []);
+    if (!list.length) return "";
+    const more = list.length > 5 ? `<li>…另 ${list.length - 5} 筆</li>` : "";
+    return `<ul>${list.slice(0, 5).map(t => `<li>${esc(t)}</li>`).join("")}${more}</ul>`;
+  };
+  const top = S.companies.slice(0, 3).map(c => `${esc(c.name)} ${money(c.sum)}`).join("；");
+  const notes = [
+    S.noFine ? `違法處分中有 ${S.noFine} 筆未公布罰鍰金額（多為 109 年前處分），累計金額可能低估。` : "",
+    top ? `罰鍰合計（依事業單位名稱分別計算）：${top}${S.companies.length > 3 ? "…" : ""}。` : "",
+    "累計金額以畫面上的查詢結果與起訖日期計算；如有規定的計算期間，請先設定起日、迄日再查詢。",
+    "停工處分、死亡災害係依公開資料文字自動判斷，僅供初篩，正式認定請以處分書及主管機關資料為準。",
+  ].filter(Boolean);
+ 
+  return `<div class="card sv ${cls}">
+    <div class="sv-head"><div class="dot sv-dot">${icon}</div>
+      <div><h2>情節重大判斷：${head}</h2><p>${esc(desc)}</p></div></div>
+    <table class="sv-table"><thead><tr><th>款次</th><th>情節重大範圍</th><th>結果</th><th>依據</th></tr></thead>
+      <tbody>${S.rows.map(c => `<tr><td>${c.no}</td><td>${esc(c.label)}</td><td>${cell(c)}</td><td>${ev(c)}</td></tr>`).join("")}</tbody></table>
+    <ul class="sv-notes">${notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`;
+}
+const svBadge = (S, x) => S.flagged.has(x) ? `<span class="sv-badge">情節重大</span>` : "";
+ 
+const MAX_SHOW = 200, MAX_SHOW_SRV = 0;
+const capList = (arr, fn) => arr.slice(0, MAX_SHOW).map(fn).join("") +
+  (arr.length > MAX_SHOW ? `<div class="empty">另有 ${(arr.length - MAX_SHOW).toLocaleString()} 筆未顯示，請輸入更完整的公司名稱</div>` : "");
+function render(qRaw, q, vio, dis){
+  const TOTAL_V = null, TOTAL_D = null, TRUNC = false;
+  const incomplete = D.sources.filter(s => s.state !== "ok");
+  const total = V.length + DS.length;
+  let color, icon, title, sub;
+  if (dis.length){ color="var(--red)"; icon="!"; title="重大職災紀錄"; sub=`查到 ${dis.length} 筆重大職業災害、${vio.length} 筆違法處分`; }
+  else if (vio.length){ color="#d97706"; icon="!"; title="有違反勞動法令處分紀錄"; sub=`查到 ${vio.length} 筆違法處分`; }
+  else if (incomplete.length){ color="var(--gray)"; icon="?"; title="資料未完整，無法判定"; sub=`${incomplete.map(s=>s.label).join("、")} 下載失敗，查無結果不具參考性，請至官網複核`; }
+  else { color="var(--green)"; icon="✓"; title="已載入資料中查無紀錄"; sub=`已比對 ${total.toLocaleString()} 筆資料；查無不代表從未違規`; }
+  if ((dis.length || vio.length) && incomplete.length) sub += `（另有 ${incomplete.length} 個來源下載失敗，可能還有更多）`;
+ 
+  const totalHits = (TOTAL_V ?? vio.length) + (TOTAL_D ?? dis.length);
+  const broad = totalHits > 1000 || TRUNC
+    ? `<div class="card" style="border:2px solid #fcd34d;background:#fffbeb;font-size:14px">⚠ 符合「${esc(qRaw)}」的紀錄共 <b>${totalHits.toLocaleString()}</b> 筆，可能包含名稱相近的其他公司。${TRUNC ? "結果過多，僅列出前 " + MAX_SHOW_SRV.toLocaleString() + " 筆，<b>情節重大判斷不完整</b>。" : ""}請輸入更完整的公司名稱（例如加上地名或「股份有限公司」前的全名）再查一次。</div>`
+    : "";
+  const S = assessSerious(vio, dis);
+  const vItem = v => `<div class="item v">
+      <div class="t"><span>${esc(v.name)}${svBadge(S, v)}</span><span>${esc(v.date || v.announce)}</span></div>
+      <div>${esc(v.law)}${v.content ? "｜"+esc(v.content) : ""}</div>
+      ${kv("罰鍰",v.fine)}${kv("處分字號",v.doc_no)}${kv("主管機關",v.agency)}${kv("備註",v.note)}
+      <div class="m">資料集：${esc(v.dataset)}</div>${goBtn(0, v.name || qRaw)}</div>`;
+  const dItem = (x, idx) => `<div class="item d">
+      <div class="t"><span>${esc(x.type || x.law || "重大職災")}${x.project ? "｜"+esc(x.project) : ""}${svBadge(S, x)}</span><span>${esc(x.date)}</span></div>
+      ${kv("事業單位",x.name)}${kv("業主",x.owner)}${kv("統一編號",x.tax_id)}${kv("行業別",x.industry)}
+      ${kv("地點",[x.county,x.place,x.address].filter(Boolean).join(" "))}${kv("罹災人數",x.victims)}${kv("檢查機構",x.agency)}
+      ${x.type ? kv("違反法條",x.law) : ""}${kv("違反內容",x.content)}${kv("來源檔案",x.file)}
+      ${goBtn(idx, x.name || x.owner || qRaw)}</div>`;
+ 
+  const imp = D.sources.find(s => s.key === "imports");
+  const cols = [
+    {site:0, items:vio, html:capList(vio, vItem), empty:"查無違反勞動法令處分紀錄"},
+    {site:1, items:dis.filter(x=>x.source==="osha_disaster"), empty:"查無重大職災紀錄"},
+    {site:2, items:dis.filter(x=>x.source==="imports"),
+     empty: imp && imp.count ? "TOSHMS 匯入資料中查無紀錄" : "資料檔尚未包含 TOSHMS 資料，可按上方按鈕直接到 TOSHMS 查詢。"},
+  ];
+  cols[1].html = capList(cols[1].items, x=>dItem(x,1));
+  cols[2].html = capList(cols[2].items, x=>dItem(x,2));
+ 
+  $("out").innerHTML = `
+  <div class="card verdict"><div class="dot" style="background:${color}">${icon}</div>
+    <div><h2 style="color:${color}">${esc(title)}</h2><p>查詢「${esc(qRaw)}」（比對字串：${esc(q)}）｜${esc(sub)}｜資料更新：${esc(D.generated)}</p></div></div>
+  ${broad}${seriousHtml(S)}
+  <div class="grid3">
+    ${cols.map(t => `<div class="card sec">
+      <h3><span>${esc(SITES[t.site].name)}</span><span class="n ${t.items.length?"hit":""}">${t.items.length} 筆</span></h3>
+      <div class="panel-head">${goBtn(t.site, qRaw, "↗ 開啟官方查詢頁")}</div>
+      <div class="list">${t.html || `<div class="empty">${t.empty}</div>`}</div></div>`).join("")}
+  </div>`;
+}
+ 
+// ── 批次查詢 ──
+let BATCH = [];
+$("btoggle").onclick = () => { const p = $("bpanel"); p.hidden = !p.hidden; $("btoggle").textContent = p.hidden ? "展開" : "收合"; };
+$("btpl").onclick = () => downloadCsv("批次查詢範本.csv", [["廠商名稱","統一編號"],["甲營造股份有限公司",xlText("12345678")],["乙工程有限公司",""]]);
+ 
+// 把一張表（二維陣列）轉成 [{name, tax}]
+function rowsToList(rows){
+  rows = rows.map(r => r.map(c => String(c ?? "").trim())).filter(r => r.some(Boolean));
+  if (!rows.length) return [];
+  const hdr = rows[0].map(c => c.replace(/\s/g, ""));
+  const isHead = c => c.length <= 12 && /名稱|全名|^廠商$|^公司$|^事業單位$|^單位$|^雇主$/.test(c);
+  let ni = hdr.findIndex(isHead);
+  let ti = hdr.findIndex(c => c.length <= 12 && /統編|統一編號/.test(c));
+  let body = rows;
+  if (ni >= 0 || ti >= 0) body = rows.slice(1);
+  if (ni < 0){
+    // 沒有名稱標題：取第一個「不是 8 碼數字」的欄位
+    const sample = body.slice(0, 20);
+    ni = [...Array(Math.max(...sample.map(r => r.length)) || 1).keys()]
+      .find(i => sample.some(r => r[i] && !/^\d{8}$/.test(r[i]))) ?? 0;
+  }
+  const out = [];
+  for (const r of body){
+    let name = r[ni] || "", tax = ti >= 0 ? (r[ti] || "") : (r.find(c => /^\d{8}$/.test(c)) || "");
+    if (/^\d{8}$/.test(name)){ tax = tax || name; name = ""; }
+    tax = tax.replace(/\D/g, "");
+    // Excel 會把開頭的 0 吃掉（例如 01234567 變成 1234567），補回 8 碼
+    if (tax.length === 7) tax = "0" + tax;
+    if (name || tax.length === 8) out.push({ name, tax: tax.length === 8 ? tax : "" });
+  }
+  return out;
+}
+function parsePasted(text){
+  return rowsToList(text.split(/\r?\n/).map(l => l.split(/\t|,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(c => c.replace(/^"|"$/g, "").replace(/^=""?|""?$/g, ""))));
+}
+ 
+// CSV 讀取（自動判斷 UTF-8 / Big5）
+async function readCsv(file){
+  const buf = await file.arrayBuffer();
+  let text;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+  catch(_) { text = new TextDecoder("big5").decode(buf); }
+  return parsePasted(text.replace(/^\uFEFF/, ""));
+}
+ 
+// XLSX 讀取：用瀏覽器內建解壓縮，不需外部元件
+async function unzip(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), files = {};
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+  if (eocd < 0) throw new Error("不是有效的 xlsx 檔");
+  let p = dv.getUint32(eocd + 16, true);
+  const n = dv.getUint16(eocd + 10, true);
+  for (let k = 0; k < n; k++){
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const off = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nlen));
+    const lnlen = dv.getUint16(off + 26, true), lxlen = dv.getUint16(off + 28, true);
+    files[name] = { method, data: u8.subarray(off + 30 + lnlen + lxlen, off + 30 + lnlen + lxlen + csize) };
+    p += 46 + nlen + xlen + clen;
+  }
+  return async name => {
+    const f = files[name]; if (!f) return null;
+    if (f.method === 0) return new TextDecoder().decode(f.data);
+    const ds = new Blob([f.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return await new Response(ds).text();
+  };
+}
+async function readXlsx(file){
+  if (typeof DecompressionStream === "undefined") throw new Error("瀏覽器版本太舊，請改用最新版 Chrome / Edge，或改用貼上方式");
+  const get = await unzip(await file.arrayBuffer());
+  const xml = t => new DOMParser().parseFromString(t, "application/xml");
+  const shared = [];
+  const ss = await get("xl/sharedStrings.xml");
+  if (ss) for (const si of xml(ss).getElementsByTagName("si")) shared.push([...si.getElementsByTagName("t")].map(t => t.textContent).join(""));
+  // 第一個工作表
+  let sheetPath = "xl/worksheets/sheet1.xml";
+  const wb = await get("xl/workbook.xml"), rels = await get("xl/_rels/workbook.xml.rels");
+  if (wb && rels){
+    const first = xml(wb).getElementsByTagName("sheet")[0];
+    const rid = first && (first.getAttribute("r:id") || first.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"));
+    const rel = [...xml(rels).getElementsByTagName("Relationship")].find(r => r.getAttribute("Id") === rid);
+    if (rel){ const t = rel.getAttribute("Target").replace(/^\/?(xl\/)?/, ""); sheetPath = "xl/" + t; }
+  }
+  const sx = await get(sheetPath);
+  if (!sx) throw new Error("找不到工作表");
+  const rows = [];
+  for (const r of xml(sx).getElementsByTagName("row")){
+    const row = [];
+    for (const c of r.getElementsByTagName("c")){
+      const ref = c.getAttribute("r") || ""; let col = 0;
+      for (const ch of ref.replace(/\d/g, "")) col = col * 26 + ch.charCodeAt(0) - 64;
+      const type = c.getAttribute("t"), v = c.getElementsByTagName("v")[0];
+      let val = "";
+      if (type === "s" && v) val = shared[+v.textContent] ?? "";
+      else if (type === "inlineStr") val = [...c.getElementsByTagName("t")].map(t => t.textContent).join("");
+      else if (v) val = v.textContent;
+      row[(col || row.length + 1) - 1] = val;
+    }
+    rows.push(Array.from(row, x => x ?? ""));
+  }
+  return rowsToList(rows);
+}
+ 
+let FILE_LIST = null;
+$("bfile").onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  $("bfilemsg").textContent = "讀取中…";
+  try {
+    if (/\.xls$/i.test(f.name)) throw new Error("不支援舊版 .xls，請在 Excel 另存為 .xlsx，或直接複製貼上");
+    FILE_LIST = /\.xlsx$/i.test(f.name) ? await readXlsx(f) : await readCsv(f);
+    $("bfilemsg").innerHTML = `✅ 已讀取「${esc(f.name)}」，共 <b>${FILE_LIST.length}</b> 家廠商。按「批次查詢」開始。`;
+  } catch(e) {
+    FILE_LIST = null; $("bfilemsg").innerHTML = `<b style="color:var(--red)">讀取失敗：${esc(e.message)}</b>`;
+  }
+  ev.target.value = "";
+};
+$("blist").oninput = () => { FILE_LIST = null; };
+ 
+// 統編：清單有填就用清單的；沒填就從查到的紀錄（重大職災資料有統編欄位）帶出
+function pickTax(it, vio, dis){
+  if (it.tax) return { tax: it.tax, from: "清單提供" };
+  const found = [...new Set([...dis, ...vio].map(x => String(x.tax_id ?? "").replace(/\D/g, "")).filter(t => t.length === 8))];
+  if (!found.length) return { tax: "", from: "" };
+  return { tax: found.join("、"), from: found.length > 1 ? "資料比對（多筆，請確認）" : "資料比對" };
+}
+ 
+$("bbtn").onclick = async () => {
+  const list = FILE_LIST || parsePasted($("blist").value);
+  if (!list.length){ $("bmsg").textContent = "請先貼上廠商清單或上傳檔案"; return; }
+  // 去除重複
+  const seen = new Set(), items = list.filter(x => { const k = normQuery(x.name) + "|" + x.tax; if (seen.has(k)) return false; seen.add(k); return true; });
+  const a = parseDate($("s").value), b = parseDate($("e").value);
+  $("bbtn").disabled = true; $("bexp").hidden = true; $("out").innerHTML = "";
+  BATCH = [];
+  for (let i = 0; i < items.length; i++){
+    const it = items[i], q = normQuery(it.name);
+    const { vio, dis } = searchOne(q, it.tax, a, b);
+    const S = assessSerious(vio, dis);
+    const toshms = dis.filter(x => x.source === "imports").length;
+    const total = S.companies.reduce((s, c) => s + c.sum, 0);
+    const tx = pickTax(it, vio, dis);
+    BATCH.push({ ...it, q, vio, dis, S, nV: vio.length, nP: dis.length - toshms, nT: toshms, total,
+      taxOut: tx.tax, taxFrom: tx.from,
+      tooShort: it.name && q.length < 2,
+      level: S.met.length ? "hit" : S.unsure.length ? "warn" : (vio.length || dis.length) ? "rec" : "none" });
+    if (i % 25 === 0){ $("bmsg").textContent = `查詢中… ${i + 1} / ${items.length}`; await new Promise(r => setTimeout(r)); }
+  }
+  $("bmsg").textContent = `完成，共 ${BATCH.length} 家` + (list.length > items.length ? `（已排除重複 ${list.length - items.length} 筆）` : "");
+  $("bbtn").disabled = false; $("bexp").hidden = false;
+  renderBatch();
+};
+ 
+const LV = { hit: ["符合情節重大", "r"], warn: ["需人工確認", "y"], rec: ["有紀錄・未達情節重大", "o"], none: ["查無紀錄", "g"] };
+function renderBatch(){
+  const cnt = k => BATCH.filter(x => x.level === k).length;
+  const incomplete = D.sources.filter(s => s.state !== "ok");
+  $("bout").innerHTML = `<div class="card">
+    <h3 style="margin:0 0 4px;font-size:16px">批次查詢結果（${BATCH.length} 家）</h3>
+    <div class="bsum"><span class="r">符合情節重大 ${cnt("hit")}</span><span class="y">需人工確認 ${cnt("warn")}</span>
+      <span class="o">有紀錄・未達情節重大 ${cnt("rec")}</span><span class="g">查無紀錄 ${cnt("none")}</span></div>
+    ${incomplete.length ? `<div class="note" style="color:var(--red);margin-bottom:8px">⚠ ${esc(incomplete.map(s => s.label).join("、"))} 下載失敗，「查無紀錄」不具參考性。</div>` : ""}
+    <div class="note" style="margin-bottom:8px">點任一列可在下方查看該廠商的完整明細。統編未填者，會從重大職災資料帶出（標示「比對」）。資料更新：${esc(D.generated)}${$("s").value || $("e").value ? `｜期間：${esc($("s").value || "不限")} ～ ${esc($("e").value || "不限")}` : ""}</div>
+    <div class="bwrap"><table class="btable"><thead><tr><th>#</th><th>廠商名稱</th><th>統編</th><th class="num">違法處分</th><th class="num">重大職災</th><th class="num">TOSHMS</th><th class="num">罰鍰合計</th><th>判斷結果</th><th>符合款次</th></tr></thead><tbody>
+    ${BATCH.map((x, i) => `<tr class="${x.level === "hit" ? "hit" : x.level === "warn" ? "warn" : ""}" data-b="${i}" style="cursor:pointer">
+      <td>${i + 1}</td><td>${esc(x.name || "（僅統編）")}${x.tooShort ? ' <span class="note">名稱太短，未比對</span>' : ""}</td>
+      <td>${esc(x.taxOut)}${x.taxOut && x.taxFrom !== "清單提供" ? ` <span class="note">${x.taxFrom.includes("多筆") ? "比對・多筆" : "比對"}</span>` : ""}</td>
+      <td class="num">${x.nV || ""}</td><td class="num">${x.nP || ""}</td><td class="num">${x.nT || ""}</td>
+      <td class="num">${x.total ? x.total.toLocaleString() : ""}</td>
+      <td><span class="sv-tag ${({hit:"hit",warn:"unsure"})[x.level] || "ok"}">${LV[x.level][0]}</span></td>
+      <td>${esc(x.S.met.map(c => c.no).join("、"))}</td></tr>`).join("")}
+    </tbody></table></div></div>`;
+}
+$("bout").addEventListener("click", e => {
+  const tr = e.target.closest("tr[data-b]"); if (!tr) return;
+  document.querySelectorAll(".btable tr.sel").forEach(r => r.classList.remove("sel")); tr.classList.add("sel");
+  const x = BATCH[+tr.dataset.b];
+  render(x.name || x.tax, x.q || x.tax, x.vio, x.dis);
+  $("out").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+ 
+// 讓 Excel 把數字當文字（保留統編開頭的 0）
+const xlText = s => s ? `="${s}"` : "";
+function downloadCsv(fname, rows){
+  // 開頭加 BOM，Excel 才會用 UTF-8 開啟，中文不會變亂碼
+  const csv = "\uFEFF" + rows.map(r => r.map(c => { c = String(c ?? ""); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("bexp").onclick = () => {
+  const head = ["#","廠商名稱","統一編號","統編來源","違法處分筆數","重大職災筆數","TOSHMS筆數","罰鍰合計(元)","未公布金額筆數","判斷結果","符合款次","情節重大依據","資料更新時間","查詢期間"];
+  const period = ($("s").value || $("e").value) ? `${$("s").value || "不限"}~${$("e").value || "不限"}` : "不限";
+  const rows = BATCH.map((x, i) => [i + 1, x.name,
+    x.taxOut.includes("、") ? x.taxOut : xlText(x.taxOut), x.taxFrom,
+    x.nV, x.nP, x.nT, x.total || 0, x.S.noFine, LV[x.level][0],
+    x.S.met.map(c => c.no).join("、"),
+    [...x.S.met, ...x.S.unsure].map(c => `${c.no}：${(c.hits.length ? c.hits : c.unknown).slice(0, 5).join("；")}`).join(" ／ "),
+    D.generated, period]);
+  const d = new Date(), stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  downloadCsv(`批次查詢結果_${stamp}.csv`, [head, ...rows]);
+};
+ 
+boot();
+</script></body></html>
